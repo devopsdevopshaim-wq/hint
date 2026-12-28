@@ -1,15 +1,16 @@
 :root {
-    --ink: #10131a;
-    --panel: #171b24;
-    --panel-raised: #1d222c;
-    --border: #272d3a;
-    --border-soft: #1f2430;
-    --text: #eef0f4;
-    --muted: #8b93a7;
-    --amber: #ffb454;
-    --amber-dim: #a67638;
-    --teal: #5eead4;
-    --success: #3ddc97;
+    --ink: #0a0a0b;
+    --panel: #141416;
+    --panel-raised: #1a1a1d;
+    --border: #2a2a2e;
+    --border-soft: #202023;
+    --text: #f2f0ec;
+    --muted: #96938c;
+    --gold: #cfa355;
+    --gold-bright: #e8c478;
+    --gold-dim: #8a6d39;
+    --teal: #3ecfb0;
+    --success: #34c98f;
     --danger: #ff6b6b;
     --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
     --font-body: "IBM Plex Sans Hebrew", "Segoe UI", Tahoma, sans-serif;
@@ -25,8 +26,8 @@ body {
     padding: 0;
     margin: 0;
     background:
-        radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255, 180, 84, 0.08), transparent),
-        radial-gradient(ellipse 700px 500px at 100% 10%, rgba(94, 234, 212, 0.06), transparent),
+        radial-gradient(ellipse 1000px 560px at 12% -8%, rgba(207, 163, 85, 0.10), transparent),
+        radial-gradient(ellipse 760px 540px at 102% 8%, rgba(62, 207, 176, 0.06), transparent),
         var(--ink);
     background-attachment: fixed;
     color: var(--text);
@@ -34,14 +35,14 @@ body {
 }
 
 ::selection {
-    background: rgba(255, 180, 84, 0.3);
+    background: rgba(207, 163, 85, 0.3);
 }
 
 h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.25;
-    margin: 0 0 8px;
+    margin: 0 0 10px;
 }
 
 code, .mono {
@@ -54,9 +55,9 @@ code, .mono {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 22px 20px 0;
+    padding: 26px 20px 0;
 }
 
 .brand {
@@ -66,11 +67,13 @@ code, .mono {
     font-family: var(--font-mono);
     font-weight: 600;
     font-size: 15px;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.3px;
 }
 
-.brand .glyph {
-    color: var(--amber);
+.brand-mark {
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(207, 163, 85, 0.35));
 }
 
 .status-pill {
@@ -82,7 +85,7 @@ code, .mono {
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 5px 12px;
+    padding: 5px 13px;
     background: var(--panel);
 }
 
@@ -101,30 +104,31 @@ code, .mono {
 }
 
 main {
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 24px 20px 90px;
+    padding: 28px 20px 100px;
 }
 
 .header {
     text-align: center;
-    margin: 36px 0 30px;
+    margin: 52px 0 40px;
 }
 
 .header h1 {
-    font-size: 34px;
-    letter-spacing: -0.5px;
+    font-size: 38px;
+    letter-spacing: -0.6px;
 }
 
 .header .accent {
-    color: var(--amber);
+    color: var(--gold);
 }
 
 .header p {
     color: var(--muted);
-    max-width: 520px;
+    max-width: 540px;
     margin: 0 auto;
-    font-size: 15px;
+    font-size: 15.5px;
+    line-height: 1.6;
 }
 
 /* ---------- Terminal window chrome ---------- */
@@ -132,17 +136,19 @@ main {
 .terminal {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 40px 80px -40px rgba(0, 0, 0, 0.75);
     overflow: hidden;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .terminal-titlebar {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 10px 14px;
+    padding: 11px 16px;
     background: var(--panel-raised);
     border-bottom: 1px solid var(--border-soft);
     direction: ltr;
@@ -171,14 +177,14 @@ main {
 }
 
 .terminal-body {
-    padding: 26px 28px 24px;
+    padding: 30px 32px 28px;
 }
 
 .prompt-line {
     font-family: var(--font-mono);
     font-size: 13px;
     color: var(--teal);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     direction: ltr;
     text-align: left;
 }
@@ -187,7 +193,7 @@ main {
     display: inline-block;
     width: 8px;
     height: 15px;
-    background: var(--amber);
+    background: var(--gold);
     margin-inline-start: 6px;
     vertical-align: -2px;
     animation: blink 1.1s step-end infinite;
@@ -203,9 +209,9 @@ main {
     justify-content: space-between;
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--amber);
+    color: var(--gold);
     letter-spacing: 0.4px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .domain-tag {
@@ -223,38 +229,39 @@ main {
     display: flex;
     align-items: center;
     gap: 4px;
-    margin: 22px 0 4px;
+    margin: 26px 0 6px;
     direction: ltr;
 }
 
 .pipeline .node {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--border);
     flex-shrink: 0;
-    transition: background 0.2s ease, box-shadow 0.2s ease;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .pipeline .node.done {
     background: var(--success);
+    box-shadow: 0 0 6px rgba(52, 201, 143, 0.5);
 }
 
 .pipeline .node.active {
-    background: var(--amber);
-    box-shadow: 0 0 0 3px rgba(255, 180, 84, 0.2);
+    background: var(--gold);
+    box-shadow: 0 0 0 4px rgba(207, 163, 85, 0.22), 0 0 10px rgba(207, 163, 85, 0.5);
 }
 
 .pipeline .wire {
     flex: 1;
-    height: 1px;
+    height: 1.5px;
     background: var(--border);
     min-width: 6px;
 }
 
 .pipeline .wire.done {
     background: var(--success);
-    opacity: 0.5;
+    opacity: 0.55;
 }
 
 /* ---------- Question options ---------- */
@@ -262,7 +269,7 @@ main {
 .options {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     margin-top: 4px;
 }
 
@@ -270,8 +277,8 @@ main {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px 16px;
-    border-radius: 7px;
+    padding: 14px 17px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     cursor: pointer;
     background: var(--panel-raised);
@@ -279,12 +286,12 @@ main {
 }
 
 .option:hover {
-    border-color: var(--amber-dim);
+    border-color: var(--gold-dim);
 }
 
 .option.selected {
-    border-color: var(--amber);
-    background: rgba(255, 180, 84, 0.08);
+    border-color: var(--gold);
+    background: rgba(207, 163, 85, 0.08);
 }
 
 .option .marker {
@@ -295,13 +302,13 @@ main {
 }
 
 .option.selected .marker {
-    color: var(--amber);
+    color: var(--gold);
 }
 
 input[type="text"] {
     width: 100%;
-    padding: 13px 14px;
-    border-radius: 7px;
+    padding: 14px 15px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--panel-raised);
     color: var(--text);
@@ -320,31 +327,35 @@ button:focus-visible,
 .actions {
     display: flex;
     justify-content: space-between;
-    margin-top: 26px;
+    margin-top: 28px;
 }
 
 button {
     font-family: var(--font-body);
     font-size: 14.5px;
     font-weight: 600;
-    padding: 11px 22px;
-    border-radius: 7px;
+    padding: 12px 24px;
+    border-radius: 8px;
     border: none;
     cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
 }
 
 button.primary {
-    background: var(--amber);
-    color: #1a1305;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: #231a0a;
+    box-shadow: 0 8px 20px -8px rgba(207, 163, 85, 0.5);
 }
 
 button.primary:hover:not(:disabled) {
-    background: #ffc576;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -8px rgba(207, 163, 85, 0.65);
 }
 
 button.primary:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+    box-shadow: none;
 }
 
 button.secondary {
@@ -363,26 +374,27 @@ button.secondary:hover {
 .card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 24px 26px;
-    margin-bottom: 18px;
+    border-radius: 12px;
+    padding: 28px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
 .card h2 {
-    font-size: 19px;
+    font-size: 20px;
 }
 
 .card h3 {
-    font-size: 14px;
+    font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
     color: var(--muted);
-    margin-top: 22px;
+    margin-top: 24px;
 }
 
 .card p {
-    color: #c7cbd6;
-    line-height: 1.65;
+    color: #d6d3cc;
+    line-height: 1.7;
 }
 
 .badge {
@@ -391,43 +403,43 @@ button.secondary:hover {
     gap: 6px;
     font-family: var(--font-mono);
     font-size: 12px;
-    padding: 4px 12px;
+    padding: 5px 13px;
     border-radius: 999px;
-    background: rgba(61, 220, 151, 0.12);
+    background: rgba(52, 201, 143, 0.12);
     color: var(--success);
-    border: 1px solid rgba(61, 220, 151, 0.3);
-    margin-bottom: 18px;
+    border: 1px solid rgba(52, 201, 143, 0.3);
+    margin-bottom: 20px;
 }
 
 .badge.fallback {
-    background: rgba(255, 180, 84, 0.1);
-    color: var(--amber);
-    border-color: rgba(255, 180, 84, 0.3);
+    background: rgba(207, 163, 85, 0.1);
+    color: var(--gold);
+    border-color: rgba(207, 163, 85, 0.3);
 }
 
 ul.plain {
     margin: 8px 0 0;
     padding-inline-start: 20px;
-    color: #c7cbd6;
+    color: #d6d3cc;
 }
 
 ul.plain li {
-    margin-bottom: 6px;
-    line-height: 1.5;
+    margin-bottom: 7px;
+    line-height: 1.55;
 }
 
 /* ---------- File tree ---------- */
 
 .file-item {
     border: 1px solid var(--border);
-    border-radius: 7px;
-    margin-bottom: 8px;
+    border-radius: 8px;
+    margin-bottom: 9px;
     overflow: hidden;
     background: var(--panel-raised);
 }
 
 .file-item summary {
-    padding: 11px 14px;
+    padding: 12px 15px;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 13px;
@@ -453,9 +465,9 @@ ul.plain li {
 
 .file-item pre {
     margin: 0;
-    padding: 16px;
+    padding: 17px;
     overflow-x: auto;
-    background: #0d0f14;
+    background: #0a0a0b;
     border-top: 1px solid var(--border-soft);
     font-size: 12.5px;
     font-family: var(--font-mono);
@@ -469,8 +481,8 @@ ul.plain li {
 .agent-stages {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 6px;
+    gap: 13px;
+    margin-top: 8px;
 }
 
 .agent-stage {
@@ -499,7 +511,7 @@ ul.plain li {
 }
 
 .agent-stage.active .agent-stage-icon {
-    color: var(--amber);
+    color: var(--gold);
     animation: spin-pulse 1s ease-in-out infinite;
 }
 
@@ -530,8 +542,8 @@ ul.plain li {
 .workflow-graph {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin: 18px 0 22px;
+    gap: 16px;
+    margin: 20px 0 24px;
     direction: ltr;
 }
 
@@ -545,21 +557,22 @@ ul.plain li {
 .workflow-node {
     font-family: var(--font-mono);
     font-size: 12.5px;
-    padding: 9px 14px;
-    border-radius: 7px;
+    padding: 10px 15px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--panel-raised);
     color: var(--text);
     white-space: nowrap;
+    transition: border-color 0.15s ease;
 }
 
 .workflow-node.trigger {
-    border-color: rgba(94, 234, 212, 0.4);
+    border-color: rgba(62, 207, 176, 0.45);
     color: var(--teal);
 }
 
 .workflow-arrow {
-    color: var(--muted);
+    color: var(--gold-dim);
     padding: 0 10px;
     font-size: 14px;
 }
@@ -589,13 +602,13 @@ ul.plain li {
 
 .restart-row {
     text-align: center;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
 @media (max-width: 560px) {
-    .terminal-body { padding: 20px 18px; }
-    .header h1 { font-size: 27px; }
-    .card { padding: 18px; }
+    .terminal-body { padding: 22px 18px; }
+    .header h1 { font-size: 29px; }
+    .card { padding: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
