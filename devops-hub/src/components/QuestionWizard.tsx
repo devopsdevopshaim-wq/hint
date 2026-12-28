@@ -1,19 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { QUESTIONS } from "@/lib/questions";
+import { useEffect, useMemo, useState } from "react";
+import { QUESTIONS, shouldShowQuestion } from "@/lib/questions";
 import type { Answers } from "@/lib/types";
 
 interface QuestionWizardProps {
     onComplete: (answers: Answers) => void;
 }
 
+const STORAGE_KEY = "devops-hub:wizard-state";
+
+interface StoredState {
+    stepIndex: number;
+    answers: Answers;
+}
+
+function loadStoredState(): StoredState | null {
+    try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && typeof parsed.stepIndex === "number" && typeof parsed.answers === "object") {
+            return parsed as StoredState;
+        }
+    } catch {
+        // Ignore: private browsing, corrupted value, etc. - just start fresh.
+    }
+    return null;
+}
+
 export default function QuestionWizard({ onComplete }: QuestionWizardProps) {
     const [stepIndex, setStepIndex] = useState(0);
     const [answers, setAnswers] = useState<Answers>({});
+    const [restored, setRestored] = useState(false);
 
-    const question = QUESTIONS[stepIndex];
-    const isLast = stepIndex === QUESTIONS.length - 1;
+    useEffect(() => {
+        const stored = loadStoredState();
+        if (stored) {
+            setAnswers(stored.answers);
+            setStepIndex(stored.stepIndex);
+        }
+        setRestored(true);
+    }, []);
+
+    useEffect(() => {
+        if (!restored) return;
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ stepIndex, answers }));
+        } catch {
+            // Ignore storage failures - progress just won't survive a refresh.
+        }
+    }, [stepIndex, answers, restored]);
+
+    const visibleQuestions = useMemo(
+        () => QUESTIONS.filter((q) => shouldShowQuestion(q, answers)),
+        [answers]
+    );
+    const clampedIndex = Math.min(stepIndex, visibleQuestions.length - 1);
+    const question = visibleQuestions[clampedIndex];
+
+    const isLast = clampedIndex === visibleQuestions.length - 1;
     const currentValue = answers[question.id];
 
     const canProceed = question.type === "text"
@@ -42,15 +88,22 @@ export default function QuestionWizard({ onComplete }: QuestionWizardProps) {
 
     function next() {
         if (isLast) {
+            try {
+                window.localStorage.removeItem(STORAGE_KEY);
+            } catch {
+                // Not critical - a stale draft just lingers until overwritten.
+            }
             onComplete(answers);
         } else {
-            setStepIndex((i) => i + 1);
+            setStepIndex(clampedIndex + 1);
         }
     }
 
     function back() {
-        setStepIndex((i) => Math.max(0, i - 1));
+        setStepIndex(Math.max(0, clampedIndex - 1));
     }
+
+    if (!restored) return null;
 
     return (
         <div className="terminal">
@@ -63,12 +116,12 @@ export default function QuestionWizard({ onComplete }: QuestionWizardProps) {
 
             <div className="terminal-body">
                 <div className="prompt-line">
-                    $ devops-hub init --step {stepIndex + 1}/{QUESTIONS.length}
+                    $ devops-hub init --step {clampedIndex + 1}/{visibleQuestions.length}
                     <span className="caret" />
                 </div>
 
                 <div className="step-label">
-                    <span>שאלה {stepIndex + 1} מתוך {QUESTIONS.length}</span>
+                    <span>שאלה {clampedIndex + 1} מתוך {visibleQuestions.length}</span>
                     <span className="domain-tag">{question.domain}</span>
                 </div>
                 <h2>{question.text}</h2>
@@ -110,16 +163,16 @@ export default function QuestionWizard({ onComplete }: QuestionWizardProps) {
                 )}
 
                 <div className="pipeline">
-                    {QUESTIONS.map((q, i) => (
-                        <div key={q.id} style={{ display: "flex", alignItems: "center", flex: i < QUESTIONS.length - 1 ? 1 : undefined }}>
-                            <div className={`node${i < stepIndex ? " done" : i === stepIndex ? " active" : ""}`} />
-                            {i < QUESTIONS.length - 1 && <div className={`wire${i < stepIndex ? " done" : ""}`} />}
+                    {visibleQuestions.map((q, i) => (
+                        <div key={q.id} style={{ display: "flex", alignItems: "center", flex: i < visibleQuestions.length - 1 ? 1 : undefined }}>
+                            <div className={`node${i < clampedIndex ? " done" : i === clampedIndex ? " active" : ""}`} />
+                            {i < visibleQuestions.length - 1 && <div className={`wire${i < clampedIndex ? " done" : ""}`} />}
                         </div>
                     ))}
                 </div>
 
                 <div className="actions">
-                    <button className="secondary" onClick={back} disabled={stepIndex === 0}>
+                    <button className="secondary" onClick={back} disabled={clampedIndex === 0}>
                         ‹ הקודם
                     </button>
                     <button className="primary" onClick={next} disabled={!canProceed}>

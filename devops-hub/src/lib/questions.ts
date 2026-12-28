@@ -1,4 +1,4 @@
-import type { Question } from "./types";
+import type { Answers, Question } from "./types";
 
 /**
  * The DevOps knowledge questionnaire. Answers to these questions feed the
@@ -154,7 +154,8 @@ export const QUESTIONS: Question[] = [
             { value: "incident_alerts", label: "התראות תקריות (alerts) לצוות" },
             { value: "deploy_approval", label: "אישור פריסה דרך צ'אט" },
             { value: "ticket_creation", label: "פתיחת טיקטים אוטומטית" },
-            { value: "scheduled_reports", label: "דוחות תקופתיים מתוזמנים" }
+            { value: "scheduled_reports", label: "דוחות תקופתיים מתוזמנים" },
+            { value: "none", label: "לא נדרשת אוטומציה כרגע" }
         ]
     },
     {
@@ -180,4 +181,20 @@ export const QUESTIONS: Question[] = [
 
 export function getQuestionById(id: string): Question | undefined {
     return QUESTIONS.find((q) => q.id === id);
+}
+
+/** n8n_automation values whose generated node needs a notification channel. */
+const AUTOMATIONS_NEEDING_CHANNEL = ["ci_notifications", "incident_alerts", "deploy_approval", "scheduled_reports"];
+
+/**
+ * Lets the wizard skip questions that don't apply given earlier answers -
+ * e.g. there's no point asking which channel to notify if the chosen
+ * automations don't send any notifications.
+ */
+export function shouldShowQuestion(question: Question, answers: Answers): boolean {
+    if (question.id === "notification_channel") {
+        const automations = Array.isArray(answers.n8n_automation) ? answers.n8n_automation : [];
+        return automations.some((a) => AUTOMATIONS_NEEDING_CHANNEL.includes(a));
+    }
+    return true;
 }

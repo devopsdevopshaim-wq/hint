@@ -1,6 +1,6 @@
 # DevOps Hub
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdevopsdevopshaim-wq%2Fhint&root-directory=devops-hub&project-name=devops-hub&repository-name=devops-hub&env=ANTHROPIC_API_KEY,N8N_BASE_URL,N8N_API_KEY,N8N_EDITOR_URL&envDescription=ANTHROPIC_API_KEY%20is%20optional.%20N8N_BASE_URL%2FN8N_API_KEY%20are%20needed%20for%20the%20%22Deploy%20to%20n8n%22%20button%20to%20work.&envLink=https%3A%2F%2Fgithub.com%2Fdevopsdevopshaim-wq%2Fhint%2Fblob%2Fmain%2Fdevops-hub%2F.env.example)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdevopsdevopshaim-wq%2Fhint&root-directory=devops-hub&project-name=devops-hub&repository-name=devops-hub&env=ANTHROPIC_API_KEY,N8N_BASE_URL,N8N_API_KEY,N8N_EDITOR_URL,GITHUB_TOKEN&envDescription=ANTHROPIC_API_KEY%20and%20GITHUB_TOKEN%20are%20optional.%20N8N_BASE_URL%2FN8N_API_KEY%20are%20needed%20for%20the%20%22Deploy%20to%20n8n%22%20button%20to%20work.&envLink=https%3A%2F%2Fgithub.com%2Fdevopsdevopshaim-wq%2Fhint%2Fblob%2Fmain%2Fdevops-hub%2F.env.example)
 
 לחיצה על הכפתור פותחת ב-Vercel אשף import מוכן מראש: ה-**root directory**
 כבר מוגדר ל-`devops-hub` (חשוב! זה מונו-רפו וקוד ה-Next.js לא נמצא בשורש
@@ -19,6 +19,13 @@
 3. **Workflow ל-n8n** - הגדרת workflow (nodes + connections) לאוטומציה של
    תהליכי ה-DevOps (התראות CI, תקריות, אישורי פריסה, טיקטים, דוחות), עם
    כפתור לפריסה ישירה למופע n8n אמיתי דרך ה-REST API שלו.
+4. **repo אמיתי ב-GitHub** - כפתור שיוצר repo חדש תחת החשבון שלכם ודוחף
+   אליו את כל קבצי הסקאפולד ישירות, בלי להוריד ולהעלות ידנית.
+
+השאלון עצמו **"חכם"**: שאלות שלא רלוונטיות לתשובות קודמות (למשל "לאיזה ערוץ
+יישלחו התראות n8n" כשלא נבחרה שום אוטומציה שדורשת ערוץ) מדולגות אוטומטית.
+ההתקדמות נשמרת ב-`localStorage` של הדפדפן, כך שרענון עמוד באמצע השאלון לא
+מאפס אתכם להתחלה.
 
 הבנייה מתבצעת על ידי שלושה "סוכנים" (`src/lib/agents`) המתואמים על ידי
 אורקסטרטור (`orchestrator.ts`): Planner, Scaffold, ו-n8n Workflow. ה-Planner
@@ -44,6 +51,7 @@ npm run dev
 | `N8N_BASE_URL` | כתובת השורש של מופע ה-n8n שלכם (n8n Cloud: `https://your-instance.app.n8n.cloud`). נדרש כדי לפרוס workflow בפועל. |
 | `N8N_API_KEY` | מפתח API של n8n (Settings → n8n API → Create an API key). |
 | `N8N_EDITOR_URL` | אופציונלי - רק כשכתובת ה-API שונה מהכתובת שנפתחת בדפדפן (רלוונטי בעיקר ל-n8n עצמאי, לא ל-n8n Cloud). ראו `.env.example`. |
+| `GITHUB_TOKEN` | אופציונלי - Personal Access Token עם הרשאת `repo`, נדרש כדי שכפתור "צור repo ב-GitHub" יעבוד בפועל. |
 
 ## הרצה תמידית עם Docker (מומלץ לפרודקשן)
 
@@ -86,14 +94,17 @@ src/
     page.tsx                     # השאלון + תצוגת תוצאות
     api/generate/route.ts        # מריץ את pipeline הסוכנים
     api/n8n/deploy/route.ts      # פורס workflow למופע n8n אמיתי
+    api/github/create/route.ts   # יוצר repo חדש ב-GitHub ודוחף את הסקאפולד
   components/
-    QuestionWizard.tsx
+    QuestionWizard.tsx           # שומר התקדמות ב-localStorage, מדלג שאלות לא רלוונטיות
     ResultsView.tsx
+    AgentPipelineLoader.tsx      # מסך הטעינה בזמן ריצת הסוכנים
   lib/
-    questions.ts                 # קטלוג השאלות
+    questions.ts                 # קטלוג השאלות + shouldShowQuestion (לוגיקת הדילוג)
     types.ts
     claude.ts                    # עטיפת Anthropic SDK
     n8nClient.ts                 # קליינט REST ל-n8n
+    githubClient.ts              # קליינט REST ל-GitHub (יצירת repo + קבצים)
     agents/
       plannerAgent.ts
       scaffoldAgent.ts
@@ -103,6 +114,6 @@ src/
 
 ## הרחבות עתידיות
 
-* חיבור GitHub API ליצירת repo אמיתי ו-push ישיר של קבצי הסקאפולד.
-* שמירת היסטוריית שאלונים/תוכניות למשתמש (מסד נתונים).
+* שמירת היסטוריית שאלונים/תוכניות למשתמש (מסד נתונים, לא רק localStorage).
 * עוד סוכנים (למשל Security Agent שסורק את הסקאפולד שנוצר).
+* push לריפו GitHub קיים (לא רק יצירת repo חדש).
