@@ -37,6 +37,12 @@ function buildTemplatePlan(answers: Answers): ProjectPlan {
     const teamSize = labelFor("team_size", getString(answers, "team_size"));
     const monitoring = labelsFor("monitoring", getArray(answers, "monitoring"));
     const aiOps = labelsFor("ai_ops", getArray(answers, "ai_ops"));
+    const networking = labelsFor("networking", getArray(answers, "networking")).filter((n) => n !== "לא נדרש כרגע");
+    const virtualization = labelFor("virtualization", getString(answers, "virtualization"));
+    const testing = labelsFor("testing_strategy", getArray(answers, "testing_strategy")).filter((t) => t !== "אין עדיין אסטרטגיית בדיקות");
+    const scaling = labelFor("scaling_needs", getString(answers, "scaling_needs"));
+    const database = labelFor("database", getString(answers, "database"));
+    const backup = labelFor("backup_strategy", getString(answers, "backup_strategy"));
 
     const recommendedStack = [
         sourceControl,
@@ -44,8 +50,11 @@ function buildTemplatePlan(answers: Answers): ProjectPlan {
         containerization,
         iac,
         cloud,
-        ...monitoring.filter((m) => m !== "עדיין לא נדרש")
-    ].filter((item) => item && !item.includes("ללא") && !item.includes("לא נדרש") && item !== "עדיין לא ידוע");
+        virtualization,
+        database,
+        ...monitoring.filter((m) => m !== "עדיין לא נדרש"),
+        ...networking
+    ].filter((item) => item && !item.includes("ללא") && !item.includes("לא נדרש") && item !== "עדיין לא ידוע" && item !== "עדיין לא הוחלט" && item !== "אין מאגר נתונים");
 
     return {
         title: `תוכנית פרויקט: ${projectName}`,
@@ -57,12 +66,19 @@ function buildTemplatePlan(answers: Answers): ProjectPlan {
             `ריצה על גבי ${containerization === "לא נדרש" ? "תהליכים רגילים ללא קונטיינרים" : containerization}.`,
             `תשתית מנוהלת כקוד באמצעות ${iac === "ללא IaC כרגע" ? "תצורה ידנית (לשקול IaC בהמשך)" : iac}.`,
             `${environments} עם קידום שינויים (promotion) בין הסביבות.`,
+            virtualization && virtualization !== "עדיין לא הוחלט" ? `תשתית וירטואליזציה: ${virtualization}.` : null,
+            networking.length ? `רכיבי רשת: ${networking.join(", ")}.` : null,
+            database !== "אין מאגר נתונים" ? `מאגר נתונים: ${database}${backup && backup !== "עדיין אין אסטרטגיה" ? ` (גיבוי: ${backup})` : ""}.` : null,
+            scaling && scaling !== "עדיין לא ידוע" ? `קנה מידה: ${scaling}.` : null,
+            testing.length ? `אסטרטגיית בדיקות: ${testing.join(", ")}.` : null,
             monitoring.length ? `ניטור ואבחון: ${monitoring.join(", ")}.` : "ניטור: לתכנן בהמשך.",
             aiOps.length ? `שילובי AI בתהליך: ${aiOps.join(", ")}.` : "ללא שילוב AI בשלב זה."
-        ],
+        ].filter(Boolean) as string[],
         milestones: [
             "הקמת מאגר קוד ותשתית CI/CD בסיסית",
             "הקמת סביבת פיתוח (Dev) והרצת deployment ראשון",
+            database !== "אין מאגר נתונים" ? "הקמת מאגר הנתונים וחיבור אסטרטגיית הגיבוי" : null,
+            testing.length ? "שילוב שכבות הבדיקה שנבחרו ב-pipeline" : null,
             "חיבור ניטור/אבחון והתראות",
             "חיבור n8n לאוטומציה של תהליכי CI/CD ותקריות",
             environments === "Dev + Staging + Production" ? "הקמת סביבת Staging ותהליך promotion" : "הקמת סביבת Production",
@@ -72,7 +88,10 @@ function buildTemplatePlan(answers: Answers): ProjectPlan {
             "היעדר ניסיון קודם עם חלק מהכלים שנבחרו עלול להאט את ההקמה הראשונית.",
             iac === "ללא IaC כרגע" ? "ללא IaC קיים סיכון ל-drift בין סביבות." : "יש לוודא state management תקין ל-IaC.",
             "יש להגדיר מדיניות ניהול סודות ברורה לפני מעבר ל-Production.",
+            database !== "אין מאגר נתונים" && (!backup || backup === "עדיין אין אסטרטגיה") ? "אין עדיין אסטרטגיית גיבוי/DR למאגר הנתונים - סיכון לאובדן מידע." : null,
+            scaling === "דורש autoscaling דינמי" || scaling === "קנה מידה גדול/גלובלי" ? "יש לתכנן autoscaling ובדיקות עומס מראש, לא בדיעבד." : null,
+            !testing.length ? "ללא אסטרטגיית בדיקות מוגדרת, קשה להבטיח יציבות לאורך זמן." : null,
             teamSize === "מפתח/ת יחיד/ה" ? "צוות קטן/יחיד עלול להוות צוואר בקבוק בתחזוקה." : "יש להגדיר בעלות ברורה על כל רכיב בתשתית."
-        ]
+        ].filter(Boolean) as string[]
     };
 }

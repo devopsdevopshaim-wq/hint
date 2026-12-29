@@ -1,4 +1,4 @@
-import { getArray, getString } from "../answers";
+import { getArray, getString, labelFor } from "../answers";
 import type { Answers, ProjectPlan, ScaffoldFile } from "../types";
 
 /**
@@ -14,6 +14,10 @@ export function scaffoldProject(answers: Answers, plan: ProjectPlan): ScaffoldFi
     const ciCdTool = getString(answers, "ci_cd_tool");
     const cloud = getString(answers, "cloud_provider");
     const environments = getString(answers, "environments");
+    const database = getString(answers, "database");
+    const networking = getArray(answers, "networking");
+    const testingStrategy = getArray(answers, "testing_strategy");
+    const backupStrategy = getString(answers, "backup_strategy");
 
     const files: ScaffoldFile[] = [];
 
@@ -26,7 +30,7 @@ export function scaffoldProject(answers: Answers, plan: ProjectPlan): ScaffoldFi
     files.push({
         path: ".env.example",
         description: "תבנית משתני סביבה",
-        content: buildEnvExample(cloud)
+        content: buildEnvExample(cloud, database)
     });
 
     if (containerization === "docker_only" || containerization === "kubernetes") {
@@ -38,7 +42,7 @@ export function scaffoldProject(answers: Answers, plan: ProjectPlan): ScaffoldFi
         files.push({
             path: "docker-compose.yml",
             description: "הרצה מקומית עם docker compose",
-            content: buildDockerCompose(projectName)
+            content: buildDockerCompose(projectName, database)
         });
     }
 
@@ -48,6 +52,14 @@ export function scaffoldProject(answers: Answers, plan: ProjectPlan): ScaffoldFi
             description: "Deployment + Service בסיסיים ל-Kubernetes",
             content: buildK8sManifest(projectName)
         });
+
+        if (networking.some((n) => n === "load_balancer" || n === "api_gateway" || n === "cdn")) {
+            files.push({
+                path: "k8s/ingress.yaml",
+                description: "Ingress/Load Balancer בסיסי לחשיפת השירות",
+                content: buildK8sIngress(projectName)
+            });
+        }
     }
 
     if (iacTool === "terraform") {
@@ -60,6 +72,22 @@ export function scaffoldProject(answers: Answers, plan: ProjectPlan): ScaffoldFi
 
     const ciFile = buildCiPipeline(ciCdTool, projectName, environments, containerization);
     if (ciFile) files.push(ciFile);
+
+    if (testingStrategy.length > 0 && !testingStrategy.includes("none")) {
+        files.push({
+            path: "docs/TESTING.md",
+            description: "אסטרטגיית הבדיקות שנבחרה ושלבי יישום",
+            content: buildTestingDoc(testingStrategy)
+        });
+    }
+
+    if (database !== "none" && database && backupStrategy && backupStrategy !== "none_yet") {
+        files.push({
+            path: "docs/disaster-recovery.md",
+            description: "תוכנית גיבוי והתאוששות מאסון (DR) למאגר הנתונים",
+            content: buildDrDoc(labelFor("database", database), backupStrategy)
+        });
+    }
 
     return files;
 }
@@ -82,7 +110,7 @@ ${plan.milestones.map((m, i) => `${i + 1}. ${m}`).join("\n")}
 `;
 }
 
-function buildEnvExample(cloud: string): string {
+function buildEnvExample(cloud: string, database: string): string {
     const cloudVars: Record<string, string> = {
         aws: "AWS_ACCESS_KEY_ID=\nAWS_SECRET_ACCESS_KEY=\nAWS_REGION=",
         gcp: "GOOGLE_APPLICATION_CREDENTIALS=\nGCP_PROJECT_ID=",
@@ -91,10 +119,21 @@ function buildEnvExample(cloud: string): string {
         none: "# הגדירו כאן משתני סביבה לפי הצורך"
     };
 
+    const databaseVars: Record<string, string> = {
+        postgresql: "DATABASE_URL=postgresql://user:password@localhost:5432/app",
+        mysql: "DATABASE_URL=mysql://user:password@localhost:3306/app",
+        mongodb: "DATABASE_URL=mongodb://user:password@localhost:27017/app",
+        managed_cloud_db: "DATABASE_URL=# כתובת החיבור לשירות המנוהל של ספק הענן",
+        redis_only: "REDIS_URL=redis://localhost:6379"
+    };
+
+    const dbSection = databaseVars[database];
+
     return `NODE_ENV=development
 PORT=3000
 
 ${cloudVars[cloud] ?? cloudVars.none}
+${dbSection ? `\n${dbSection}` : ""}
 `;
 }
 
@@ -112,7 +151,16 @@ CMD ["npm", "start"]
 `;
 }
 
-function buildDockerCompose(projectName: string): string {
+function buildDockerCompose(projectName: string, database: string): string {
+    const dbServices: Record<string, string> = {
+        postgresql: `\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_DB: app\n      POSTGRES_USER: user\n      POSTGRES_PASSWORD: password\n    ports:\n      - "5432:5432"\n    volumes:\n      - db_data:/var/lib/postgresql/data`,
+        mysql: `\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_DATABASE: app\n      MYSQL_USER: user\n      MYSQL_PASSWORD: password\n      MYSQL_ROOT_PASSWORD: rootpassword\n    ports:\n      - "3306:3306"\n    volumes:\n      - db_data:/var/lib/mysql`,
+        mongodb: `\n  db:\n    image: mongo:7\n    environment:\n      MONGO_INITDB_ROOT_USERNAME: user\n      MONGO_INITDB_ROOT_PASSWORD: password\n    ports:\n      - "27017:27017"\n    volumes:\n      - db_data:/data/db`,
+        redis_only: `\n  db:\n    image: redis:7-alpine\n    ports:\n      - "6379:6379"`
+    };
+
+    const dbService = dbServices[database];
+
     return `services:
   ${projectName}:
     build: .
@@ -120,7 +168,8 @@ function buildDockerCompose(projectName: string): string {
       - "3000:3000"
     env_file:
       - .env
-`;
+${dbService ?? ""}
+${dbService ? `\nvolumes:\n  db_data:\n` : ""}`;
 }
 
 function buildK8sManifest(projectName: string): string {
@@ -154,6 +203,73 @@ spec:
   ports:
     - port: 80
       targetPort: 3000
+`;
+}
+
+function buildK8sIngress(projectName: string): string {
+    return `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ${projectName}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  rules:
+    - host: ${projectName}.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ${projectName}
+                port:
+                  number: 80
+`;
+}
+
+function buildTestingDoc(testingStrategy: string[]): string {
+    const sections: Record<string, string> = {
+        unit_tests: "## בדיקות יחידה (Unit)\nבדקו כל פונקציה/מחלקה בבידוד. הריצו אותן כחלק מכל commit ב-CI (step `npm test` כבר כלול ב-pipeline שנוצר).",
+        integration_tests: "## בדיקות אינטגרציה\nבדקו את האינטראקציה בין רכיבים (API מול מאגר הנתונים, שירותים מול שירותים). הריצו מול סביבת test ייעודית, לא production.",
+        e2e_tests: "## בדיקות קצה-לקצה (E2E)\nבדקו תרחישי משתמש מלאים מקצה לקצה (לדוגמה עם Playwright/Cypress). הריצו בסביבת staging לפני פריסה ל-production.",
+        performance_tests: "## בדיקות עומס/ביצועים\nהריצו load testing (לדוגמה עם k6/Gatling) לפני כל שינוי משמעותי בקנה המידה, ולפני פריסות גדולות.",
+        security_scanning: "## סריקת אבטחה אוטומטית (SAST/SCA)\nשלבו סריקת קוד סטטית ותלויות (לדוגמה Snyk/Trivy/CodeQL) כ-step ב-CI, וחסמו merge על ממצאים קריטיים."
+    };
+
+    const chosen = testingStrategy.filter((t) => sections[t]).map((t) => sections[t]);
+
+    return `# אסטרטגיית בדיקות
+
+${chosen.join("\n\n")}
+
+---
+נוצר אוטומטית על ידי DevOps Hub.
+`;
+}
+
+function buildDrDoc(database: string, backupStrategy: string): string {
+    const backupSections: Record<string, string> = {
+        automated_daily: "גיבויים אוטומטיים יומיים (snapshot) עם שמירה של 7-30 ימים אחורה, לבדיקה תקופתית של תקינות השחזור.",
+        multi_region_replication: "רפליקציה סינכרונית/א-סינכרונית בין אזורים (multi-region), עם failover אוטומטי או מבוקר למקרה של תקלה באזור הראשי.",
+        manual: "גיבויים ידניים - מומלץ לעבור בהקדם לגיבוי אוטומטי מתוזמן כדי להימנע מאובדן מידע בין גיבויים."
+    };
+
+    return `# תוכנית גיבוי והתאוששות מאסון (DR)
+
+**מאגר נתונים:** ${database}
+
+**אסטרטגיית גיבוי:** ${backupSections[backupStrategy] ?? backupStrategy}
+
+## שלבים מומלצים
+
+1. הגדירו תזמון גיבויים אוטומטי (לא ידני) לפני מעבר ל-production.
+2. בדקו שחזור מגיבוי (restore drill) לפחות פעם ברבעון - גיבוי שלא נבדק הוא לא גיבוי.
+3. תעדו יעד RPO (כמה מידע מותר לאבד) ו-RTO (כמה זמן מותר להיות למטה) באופן מפורש.
+4. ודאו שהגיבויים עצמם מוצפנים ומאוחסנים במיקום נפרד מהמאגר החי.
+
+---
+נוצר אוטומטית על ידי DevOps Hub.
 `;
 }
 
