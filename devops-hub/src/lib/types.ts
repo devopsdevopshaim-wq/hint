@@ -42,6 +42,7 @@ export interface N8nWorkflowSpec {
 }
 
 export interface GenerationResult {
+    projectName: string;
     plan: ProjectPlan;
     scaffold: ScaffoldFile[];
     workflow: N8nWorkflowSpec;

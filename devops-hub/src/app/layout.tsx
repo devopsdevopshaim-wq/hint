@@ -31,12 +31,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body>
                 <div className="topbar">
                     <div className="brand">
-                        <span className="glyph">▸</span>
+                        <svg className="brand-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M4 16 L10 6 L16 12" stroke="var(--gold)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            <circle cx="4" cy="16" r="2.2" fill="var(--gold)" />
+                            <circle cx="10" cy="6" r="2.2" fill="var(--gold-bright)" />
+                            <circle cx="16" cy="12" r="2.2" fill="var(--gold)" />
+                        </svg>
                         <span>devops-hub</span>
                     </div>
-                    <div className="status-pill">
-                        <span className="status-dot" />
-                        <span>3 agents ready</span>
+                    <div className="topbar-right">
+                        <a
+                            className="dash-link"
+                            href="https://claude.ai/artifact/KfqXLz6oXDRqL4s2bFaWcE"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            <span>דשבורד</span>
+                            <span>↗</span>
+                        </a>
+                        <div className="status-pill">
+                            <span className="status-dot" />
+                            <span>3 agents ready</span>
+                        </div>
                     </div>
                 </div>
                 {children}

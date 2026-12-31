@@ -3,6 +3,7 @@
 import { useState } from "react";
 import QuestionWizard from "@/components/QuestionWizard";
 import ResultsView from "@/components/ResultsView";
+import AgentPipelineLoader from "@/components/AgentPipelineLoader";
 import type { Answers, GenerationResult } from "@/lib/types";
 
 type ViewState = "wizard" | "loading" | "results" | "error";
@@ -48,21 +49,7 @@ export default function HomePage() {
 
             {view === "wizard" && <QuestionWizard onComplete={handleComplete} />}
 
-            {view === "loading" && (
-                <div className="terminal">
-                    <div className="terminal-titlebar">
-                        <div className="terminal-dots"><span /><span /><span /></div>
-                        <span className="path">devops-hub — running agent pipeline</span>
-                    </div>
-                    <div className="terminal-body">
-                        <div className="prompt-line">
-                            $ planner-agent → scaffold-agent → n8n-workflow-agent
-                            <span className="caret" />
-                        </div>
-                        <p style={{ color: "var(--muted)" }}>סוכני ה-AI בונים עבורכם תוכנית, סקאפולד ו-workflow ל-n8n...</p>
-                    </div>
-                </div>
-            )}
+            {view === "loading" && <AgentPipelineLoader />}
 
             {view === "results" && result && <ResultsView result={result} onRestart={restart} />}
 

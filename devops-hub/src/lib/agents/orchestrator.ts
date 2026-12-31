@@ -1,4 +1,5 @@
 import { isAIEnabled } from "../claude";
+import { getString } from "../answers";
 import type { Answers, GenerationResult } from "../types";
 import { planProject } from "./plannerAgent";
 import { scaffoldProject } from "./scaffoldAgent";
@@ -19,6 +20,7 @@ export async function runAgentPipeline(answers: Answers): Promise<GenerationResu
     ]);
 
     return {
+        projectName: getString(answers, "project_name") || "devops-project",
         plan,
         scaffold,
         workflow,

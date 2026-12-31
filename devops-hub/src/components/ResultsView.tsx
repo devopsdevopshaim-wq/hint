@@ -30,9 +30,11 @@ function groupWorkflowBranches(nodes: Record<string, unknown>[]): GraphNode[][] 
 }
 
 export default function ResultsView({ result, onRestart }: ResultsViewProps) {
-    const { plan, scaffold, workflow, usedAI } = result;
+    const { projectName, plan, scaffold, workflow, usedAI } = result;
     const [deployState, setDeployState] = useState<"idle" | "deploying" | "done" | "error">("idle");
     const [deployMessage, setDeployMessage] = useState<string>("");
+    const [repoState, setRepoState] = useState<"idle" | "creating" | "done" | "error">("idle");
+    const [repoMessage, setRepoMessage] = useState<string>("");
 
     const branches = useMemo(() => groupWorkflowBranches(workflow.nodes), [workflow.nodes]);
 
@@ -56,6 +58,29 @@ export default function ResultsView({ result, onRestart }: ResultsViewProps) {
         } catch {
             setDeployState("error");
             setDeployMessage("שגיאת רשת בעת פריסת ה-workflow");
+        }
+    }
+
+    async function createGithubRepo() {
+        setRepoState("creating");
+        setRepoMessage("");
+        try {
+            const res = await fetch("/api/github/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ projectName, scaffold })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setRepoState("error");
+                setRepoMessage(data.error ?? "יצירת ה-repo נכשלה");
+                return;
+            }
+            setRepoState("done");
+            setRepoMessage(data.htmlUrl);
+        } catch {
+            setRepoState("error");
+            setRepoMessage("שגיאת רשת בעת יצירת ה-repo");
         }
     }
 
@@ -113,6 +138,19 @@ export default function ResultsView({ result, onRestart }: ResultsViewProps) {
                         <pre>{file.content}</pre>
                     </details>
                 ))}
+
+                <div className="actions deploy">
+                    <button className="primary" onClick={createGithubRepo} disabled={repoState === "creating"}>
+                        {repoState === "creating" ? "יוצר repo..." : "צור repo ב-GitHub ▸"}
+                    </button>
+                </div>
+
+                {repoState === "done" && (
+                    <p className="success">
+                        ✓ נוצר בהצלחה: <a href={repoMessage} target="_blank" rel="noreferrer">{repoMessage}</a>
+                    </p>
+                )}
+                {repoState === "error" && <p className="error">✗ {repoMessage}</p>}
             </div>
 
             <div className="card">

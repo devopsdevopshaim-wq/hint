@@ -1,4 +1,4 @@
-import type { Question } from "./types";
+import type { Answers, Question } from "./types";
 
 /**
  * The DevOps knowledge questionnaire. Answers to these questions feed the
@@ -69,6 +69,35 @@ export const QUESTIONS: Question[] = [
         ]
     },
     {
+        id: "networking",
+        domain: "networking",
+        text: "אילו רכיבי רשת ותקשורת נדרשים לפרויקט?",
+        helpText: "אפשר לבחור כמה. זה קובע אילו קבצי רשת ייווצרו עבורכם.",
+        type: "multi",
+        options: [
+            { value: "load_balancer", label: "Load Balancer" },
+            { value: "api_gateway", label: "API Gateway" },
+            { value: "cdn", label: "CDN" },
+            { value: "service_mesh", label: "Service Mesh (כמו Istio/Linkerd)" },
+            { value: "vpn", label: "VPN / רשת פרטית" },
+            { value: "none", label: "לא נדרש כרגע" }
+        ]
+    },
+    {
+        id: "virtualization",
+        domain: "virtualization",
+        text: "איזו פלטפורמת וירטואליזציה משמשת בתשתית ה-on-premise שלכם?",
+        helpText: "שאלה זו מופיעה כי בחרתם On-Premise כתשתית.",
+        type: "single",
+        options: [
+            { value: "vmware", label: "VMware vSphere" },
+            { value: "hyperv", label: "Microsoft Hyper-V" },
+            { value: "kvm_proxmox", label: "KVM / Proxmox" },
+            { value: "bare_metal", label: "Bare Metal (ללא וירטואליזציה)" },
+            { value: "undecided", label: "עדיין לא הוחלט" }
+        ]
+    },
+    {
         id: "source_control",
         domain: "cicd",
         text: "היכן מתארח קוד המקור?",
@@ -105,6 +134,20 @@ export const QUESTIONS: Question[] = [
         ]
     },
     {
+        id: "testing_strategy",
+        domain: "quality",
+        text: "אילו רמות בדיקה (testing) תרצו לשלב ב-pipeline?",
+        type: "multi",
+        options: [
+            { value: "unit_tests", label: "בדיקות יחידה (Unit)" },
+            { value: "integration_tests", label: "בדיקות אינטגרציה" },
+            { value: "e2e_tests", label: "בדיקות קצה-לקצה (E2E)" },
+            { value: "performance_tests", label: "בדיקות עומס/ביצועים" },
+            { value: "security_scanning", label: "סריקת אבטחה אוטומטית (SAST/SCA)" },
+            { value: "none", label: "אין עדיין אסטרטגיית בדיקות" }
+        ]
+    },
+    {
         id: "monitoring",
         domain: "observability",
         text: "אילו כלי ניטור/אבחון (Observability) חשובים לכם?",
@@ -118,6 +161,18 @@ export const QUESTIONS: Question[] = [
         ]
     },
     {
+        id: "scaling_needs",
+        domain: "performance",
+        text: "מה צפי העומס וקנה המידה של המערכת?",
+        type: "single",
+        options: [
+            { value: "low_traffic", label: "עומס נמוך/יציב" },
+            { value: "autoscaling", label: "דורש autoscaling דינמי" },
+            { value: "high_scale_global", label: "קנה מידה גדול/גלובלי" },
+            { value: "unknown", label: "עדיין לא ידוע" }
+        ]
+    },
+    {
         id: "secrets_management",
         domain: "security",
         text: "איך תרצו לנהל סודות (secrets)?",
@@ -127,6 +182,33 @@ export const QUESTIONS: Question[] = [
             { value: "cloud_secrets_manager", label: "Secrets Manager של ספק הענן" },
             { value: "doppler", label: "Doppler" },
             { value: "env_files", label: "קבצי .env מנוהלים ידנית" }
+        ]
+    },
+    {
+        id: "database",
+        domain: "data",
+        text: "מהו מאגר הנתונים העיקרי של הפרויקט?",
+        type: "single",
+        options: [
+            { value: "postgresql", label: "PostgreSQL" },
+            { value: "mysql", label: "MySQL" },
+            { value: "mongodb", label: "MongoDB" },
+            { value: "managed_cloud_db", label: "שירות מנוהל של ספק הענן (RDS/Cloud SQL וכו')" },
+            { value: "redis_only", label: "Redis / cache בלבד" },
+            { value: "none", label: "אין מאגר נתונים" }
+        ]
+    },
+    {
+        id: "backup_strategy",
+        domain: "data",
+        text: "מה אסטרטגיית הגיבוי וההתאוששות מאסון (DR)?",
+        helpText: "שאלה זו מופיעה כי ציינתם שיש לכם מאגר נתונים.",
+        type: "single",
+        options: [
+            { value: "automated_daily", label: "גיבויים אוטומטיים יומיים" },
+            { value: "multi_region_replication", label: "רפליקציה בין אזורים (multi-region)" },
+            { value: "manual", label: "גיבויים ידניים" },
+            { value: "none_yet", label: "עדיין אין אסטרטגיה" }
         ]
     },
     {
@@ -154,7 +236,8 @@ export const QUESTIONS: Question[] = [
             { value: "incident_alerts", label: "התראות תקריות (alerts) לצוות" },
             { value: "deploy_approval", label: "אישור פריסה דרך צ'אט" },
             { value: "ticket_creation", label: "פתיחת טיקטים אוטומטית" },
-            { value: "scheduled_reports", label: "דוחות תקופתיים מתוזמנים" }
+            { value: "scheduled_reports", label: "דוחות תקופתיים מתוזמנים" },
+            { value: "none", label: "לא נדרשת אוטומציה כרגע" }
         ]
     },
     {
@@ -180,4 +263,26 @@ export const QUESTIONS: Question[] = [
 
 export function getQuestionById(id: string): Question | undefined {
     return QUESTIONS.find((q) => q.id === id);
+}
+
+/** n8n_automation values whose generated node needs a notification channel. */
+const AUTOMATIONS_NEEDING_CHANNEL = ["ci_notifications", "incident_alerts", "deploy_approval", "scheduled_reports"];
+
+/**
+ * Lets the wizard skip questions that don't apply given earlier answers -
+ * e.g. there's no point asking which channel to notify if the chosen
+ * automations don't send any notifications.
+ */
+export function shouldShowQuestion(question: Question, answers: Answers): boolean {
+    if (question.id === "notification_channel") {
+        const automations = Array.isArray(answers.n8n_automation) ? answers.n8n_automation : [];
+        return automations.some((a) => AUTOMATIONS_NEEDING_CHANNEL.includes(a));
+    }
+    if (question.id === "virtualization") {
+        return answers.cloud_provider === "on_prem";
+    }
+    if (question.id === "backup_strategy") {
+        return typeof answers.database === "string" && answers.database !== "none" && answers.database.length > 0;
+    }
+    return true;
 }
