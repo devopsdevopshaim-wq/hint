@@ -76,6 +76,12 @@ code, .mono {
     filter: drop-shadow(0 0 6px rgba(207, 163, 85, 0.35));
 }
 
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .status-pill {
     display: flex;
     align-items: center;
@@ -87,6 +93,26 @@ code, .mono {
     border-radius: 999px;
     padding: 5px 13px;
     background: var(--panel);
+}
+
+.dash-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 13px;
+    background: var(--panel);
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-link:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold-dim);
 }
 
 .status-dot {

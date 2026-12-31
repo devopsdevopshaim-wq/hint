@@ -39,9 +39,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         </svg>
                         <span>devops-hub</span>
                     </div>
-                    <div className="status-pill">
-                        <span className="status-dot" />
-                        <span>3 agents ready</span>
+                    <div className="topbar-right">
+                        <a
+                            className="dash-link"
+                            href="https://claude.ai/artifact/KfqXLz6oXDRqL4s2bFaWcE"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            <span>דשבורד</span>
+                            <span>↗</span>
+                        </a>
+                        <div className="status-pill">
+                            <span className="status-dot" />
+                            <span>3 agents ready</span>
+                        </div>
                     </div>
                 </div>
                 {children}
